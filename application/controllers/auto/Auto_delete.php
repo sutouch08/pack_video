@@ -8,24 +8,21 @@ class Auto_delete extends CI_Controller
   }
 
   public function index($owner = NULL)
-  {
-    echo "Auto delete start at " . now() . "\n";
-    echo "Owner : {$owner}\n";
+  {    
     $enabled = is_true(getConfig('AUTO_DELETE'));
 
     if($enabled)
-    {      
-      echo "Auto delete is enabled\n";
+    {            
       $limit = intval(getConfig('AUTO_DELETE_LIMIT'));
       $keeping_days = intval(getConfig('AUTO_DELETE_KEEPING_DAYS'));
       $date = date('Y-m-d 00:00:00', strtotime("-{$keeping_days} days"));
 
       $list = $this->get_delete_list($date, $limit);
+      $total_deleted = 0;
 
       if(!empty($list))
       {
-        $ids = [];
-        $total_deleted = 0;
+        $ids = [];        
         $path = $this->config->item('upload_file_path') . "{$owner}/";
 
         foreach($list as $rs)
@@ -43,16 +40,16 @@ class Auto_delete extends CI_Controller
         {
           $this->deleteRows($ids);
         }
-
-        $logs = array(
-          'start_at' => now(),
-          'finish_at' => now(),
-          'total_deleted' => $total_deleted,
-          'msg' => 'Auto delete completed'
-        );
-
-        $this->add_logs($logs);
       }
+
+      $logs = array(
+        'start_at' => now(),
+        'finish_at' => now(),
+        'total_deleted' => $total_deleted,
+        'msg' => 'Auto delete completed'
+      );
+
+      $this->add_logs($logs);
     }
     else 
     {
