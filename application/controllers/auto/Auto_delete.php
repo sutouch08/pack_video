@@ -9,10 +9,13 @@ class Auto_delete extends CI_Controller
 
   public function index($owner = NULL)
   {
+    echo "Auto delete start at " . now() . "\n";
+    echo "Owner : {$owner}\n";
     $enabled = is_true(getConfig('AUTO_DELETE'));
 
     if($enabled)
     {      
+      echo "Auto delete is enabled\n";
       $limit = intval(getConfig('AUTO_DELETE_LIMIT'));
       $keeping_days = intval(getConfig('AUTO_DELETE_KEEPING_DAYS'));
       $date = date('Y-m-d 00:00:00', strtotime("-{$keeping_days} days"));
