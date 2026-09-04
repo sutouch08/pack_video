@@ -86,6 +86,7 @@
         <button class="btn-rotate" id="rotateBtn">Rotate 180°</button>
         <button class="btn-mirror" id="mirrorBtn">Mirror</button>
         <button class="btn-reset" id="resetBtn">Reset</button>
+        <button class="btn-download" id="downloadBtn">Download</button>
       </div>     
     </div>
 
@@ -126,12 +127,15 @@
         applyTransform();
       });
 
-      // // ตัวอย่าง event
-      // player.on('play', () => {
-      //   if(player.networkState === 3) {
-      //     console.log('เริ่มเล่นวิดีโอ');          
-      //   }
-      // });
+      document.getElementById('downloadBtn').addEventListener('click', () => {
+        const videoSrc = videoEl.src;
+        const a = document.createElement('a');
+        a.href = videoSrc;
+        a.download = '';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });      
     </script>
   <?php endif; ?>
 </body>
