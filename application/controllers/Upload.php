@@ -15,7 +15,7 @@ class Upload extends CI_Controller
     $code = $this->input->post('order');
     $role = $this->input->post('role');
     $user = $this->input->post('user');
-    $owner = $this->input->post('owner');
+    $owner = trim($this->input->post('owner') ?? '');
     $ds = [];
 
     if(empty($owner))
@@ -65,10 +65,11 @@ class Upload extends CI_Controller
           $sc = FALSE;
           $this->error = $this->upload->display_errors();
         }
-
+        
         if ($sc === TRUE)
         {                    
           $ds = array(
+            'owner' => $owner,
             'order_code' => $code,
             'role' => $role,
             'create_date' => now(),
@@ -77,7 +78,7 @@ class Upload extends CI_Controller
             'file_format' => pathinfo($fileName, PATHINFO_EXTENSION)
           );
 
-          $id = $this->get_id($code);
+          $id = $this->get_id($code, $owner);
 
           if($id)
           {
@@ -139,16 +140,16 @@ class Upload extends CI_Controller
     $ds = [
       'code' => $code,
       'path' => $path,
-      'video_data' => file_exists($file) ? $this->get_video_data($code) : NULL
+      'video_data' => file_exists($file) ? $this->get_video_data($code, $owner) : NULL
     ];
 
     $this->load->view('video', $ds);
   }
 
 
-  public function get_video_data($code)
+  public function get_video_data($code, $owner)
   {
-    $rs = $this->db->where('order_code', $code)->order_by('create_date', 'DESC')->limit(1)->get('order_pack_video');
+    $rs = $this->db->where('order_code', $code)->where('owner', $owner)->order_by('create_date', 'DESC')->limit(1)->get('order_pack_video');
 
     if ($rs->num_rows() === 1)
     {
@@ -171,9 +172,9 @@ class Upload extends CI_Controller
     return NULL;
   }
 
-  public function get_id($order_code)
+  public function get_id($order_code, $owner)
   {
-    $rs = $this->db->where('order_code', $order_code)->get('order_pack_video');
+    $rs = $this->db->where('order_code', $order_code)->where('owner', $owner)->get('order_pack_video');
 
     if ($rs->num_rows() === 1)
     {
